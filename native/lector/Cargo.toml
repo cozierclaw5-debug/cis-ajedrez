@@ -1,0 +1,18 @@
+[package]
+name = "cis-lector"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Funciones C para usar chesscam-core (MIT) desde Dart FFI"
+
+[lib]
+name = "cis_lector"
+crate-type = ["cdylib"]
+
+[dependencies]
+chesscam-core = { git = "https://github.com/Pbatch/ChessCamRecorder", rev = "ad9d908c40e30dc331b423bee4c76acbe4fdca24" }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

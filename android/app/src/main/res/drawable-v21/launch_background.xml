@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mientras la app arranca: Nieve sobre crema. Desde Android 12 la dibuja el sistema con values-v31. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/crema" />
+    <item><bitmap android:gravity="center" android:src="@mipmap/ic_launcher_foreground" /></item>
+</layer-list>
