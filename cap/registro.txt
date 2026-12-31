@@ -1,0 +1,37 @@
+12-31 21:51:29.759  4646  4646 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 21:51:32.728  4886  4940 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 21:51:34.880  5012  5012 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 21:51:34.907  5012  5012 I AndroidRuntime: Using default boot image
+12-31 21:51:34.907  5012  5012 I AndroidRuntime: Leaving lock profiling enabled
+12-31 21:51:36.053  5012  5012 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-31 21:51:36.583  5012  5012 I AndroidRuntime: VM exiting with result code 0.
+12-31 21:51:39.251  5124  5187 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-31 21:51:39.254  5124  5187 E flutter : [ERROR:flutter/impeller/toolkit/egl/egl.cc(56)] EGL Error: Success (12288) in ../../../flutter/impeller/toolkit/egl/display.cc:161
+12-31 21:51:39.449  5124  5187 I flutter : [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(105)] Using the Impeller rendering backend (OpenGLES).
+12-31 21:51:42.661  5321  5321 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-31 21:51:42.661  5321  5321 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+12-31 21:51:42.661  5321  5321 F DEBUG   : Revision: '0'
+12-31 21:51:42.661  5321  5321 F DEBUG   : ABI: 'x86_64'
+12-31 21:51:42.661  5321  5321 F DEBUG   : Timestamp: 2026-12-31 21:51:42+0000
+12-31 21:51:42.661  5321  5321 F DEBUG   : pid: 5124, tid: 5124, name: otal.cis.gratis  >>> org.dominiototal.cis.gratis <<<
+12-31 21:51:42.661  5321  5321 F DEBUG   : uid: 10167
+12-31 21:51:42.661  5321  5321 F DEBUG   : signal 4 (SIGILL), code -6 (SI_TKILL), fault addr --------
+12-31 21:51:42.661  5321  5321 F DEBUG   :     rax 0000000000000000  rbx 0000705a350d57f0  rcx 0000705a33e7cc77  rdx 0000000000000004
+12-31 21:51:42.661  5321  5321 F DEBUG   :     r8  0000000000000001  r9  0000000000000001  r10 00007ffc403e70a8  r11 0000000000000206
+12-31 21:51:42.661  5321  5321 F DEBUG   :     r12 000000007ee1b800  r13 0000000000705343  r14 0000000000000000  r15 0000000000000008
+12-31 21:51:42.661  5321  5321 F DEBUG   :     rdi 0000000000001404  rsi 0000000000001404
+12-31 21:51:42.661  5321  5321 F DEBUG   :     rbp 00007ffc40362eb0  rsp 00007ffc40362c58  rip 0000705a33e7cc77
+12-31 21:51:42.674  5321  5321 F DEBUG   : backtrace:
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #00 pc 00000000000b1c77  /apex/com.android.runtime/lib64/bionic/libc.so (tgkill+7) (BuildId: edf0af8d613e7bdf6a416ec8f4edeb0d)
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #01 pc 00000000001473a2  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::DecodeSimdScalarTwoRegMisc()+642) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #02 pc 000000000013f066  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::DecodeDataProcessingSimdAndFp()+2374) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #03 pc 000000000013b2ca  /system/lib64/libndk_translation.so (ndk_translation::Decoder<ndk_translation::SemanticsPlayer<ndk_translation::(anonymous namespace)::Interpreter> >::Decode(unsigned int)+1114) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #04 pc 000000000013ae26  /system/lib64/libndk_translation.so (ndk_translation::InterpretInsn(ndk_translation::ProcessState*)+118) (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+12-31 21:51:42.674  5321  5321 F DEBUG   :       #05 pc 0000000000170d3e  /system/lib64/libndk_translation.so (BuildId: 8d5bb5ddeee9364830ea3d7d46ef98b9)
+12-31 21:51:50.345  5539  5586 E GEL_DELAYED_EVENT_DEBUG: Failed delayed event dispatch, no dispatchers.
+12-31 21:51:53.214  5698  5725 I GAv4    :   adb shell setprop log.tag.GAv4 DEBUG
+12-31 21:52:08.259  6024  6024 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 21:52:08.280  6024  6024 I AndroidRuntime: Using default boot image
+12-31 21:52:08.280  6024  6024 I AndroidRuntime: Leaving lock profiling enabled
+12-31 21:52:08.652  6024  6024 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 21:52:08.701  6024  6024 D AndroidRuntime: Shutting down VM
