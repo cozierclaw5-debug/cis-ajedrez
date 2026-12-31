@@ -1,8 +1,8 @@
 # Libro de reclamaciones
 
-Proveedor: [PENDIENTE: nombre del titular], [PENDIENTE: RUC], [PENDIENTE: dirección para avisos].
+Proveedor: César Augusto Conde Chipana, [PENDIENTE: provincia], Perú.
 
-Escriba a [PENDIENTE: correo de contacto] con el asunto «Libro de reclamaciones». **No use la sección «Issues» de GitHub: es pública.** Copie y complete esta hoja:
+Escriba a cozierclaw5@gmail.com con el asunto «Libro de reclamaciones». **No use la sección «Issues» de GitHub: es pública.** Copie y complete esta hoja:
 
 - Reclamo (no está conforme con lo que compró) o queja (no está conforme con la atención):
 - Nombre y apellidos:

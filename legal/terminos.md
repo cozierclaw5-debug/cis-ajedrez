@@ -1,8 +1,8 @@
 # Términos y condiciones
 
-Vigentes desde el [PENDIENTE: fecha de publicación].
+Vigentes desde el 31 de diciembre de 2026.
 
-Estas condiciones son un contrato entre usted y [PENDIENTE: nombre del titular] ([PENDIENTE: RUC]), titular de «CIS: ajedrez con Nieve» (en adelante, CIS). Al comprar un plan o usar la app, usted las acepta. Si no está de acuerdo, no lo use.
+Estas condiciones son un contrato entre usted y César Augusto Conde Chipana, titular de «CIS: ajedrez con Nieve» (en adelante, CIS). Al comprar un plan o usar la app, usted las acepta. Si no está de acuerdo, no lo use.
 
 ## Qué es CIS
 
@@ -83,7 +83,7 @@ No está permitido:
 
 ## Si algo de CIS infringe sus derechos
 
-Si cree que un texto, una imagen u otro contenido de CIS usa algo suyo sin permiso, escriba a [PENDIENTE: correo de contacto] e indique:
+Si cree que un texto, una imagen u otro contenido de CIS usa algo suyo sin permiso, escriba a cozierclaw5@gmail.com e indique:
 
 - quién es usted y cómo responderle;
 - cuál es su obra, su marca o su derecho; y
@@ -105,7 +105,7 @@ Si dejamos de ofrecer el servicio de pago, le avisaremos con 30 días y le devol
 
 ## Reclamos y ley aplicable
 
-Escríbanos a [PENDIENTE: correo de contacto] o use nuestro [libro de reclamaciones](reclamaciones.md). Se aplica la ley del Perú. Si vive en otro país, conserva la protección que su ley de consumo no permite quitarle.
+Escríbanos a cozierclaw5@gmail.com o use nuestro [libro de reclamaciones](reclamaciones.md). Se aplica la ley del Perú. Si vive en otro país, conserva la protección que su ley de consumo no permite quitarle.
 
 ## Cambios
 

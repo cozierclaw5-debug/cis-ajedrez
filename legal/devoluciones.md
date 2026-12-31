@@ -1,6 +1,6 @@
 # Cancelación y devoluciones
 
-Vigente desde el [PENDIENTE: fecha de publicación].
+Vigente desde el 31 de diciembre de 2026.
 
 **En breve:** puede cancelar cuando quiera y conserva el plan hasta el final del periodo pagado. Si se arrepiente en los primeros 14 días, le devolvemos todo.
 
@@ -16,7 +16,7 @@ No se le vuelve a cobrar. Su plan sigue activo hasta la fecha que ya pagó y des
 - **Primeros 14 días:** le devolvemos el pago completo, sin tener que dar un motivo. Vale para la primera compra y para cada renovación.
 - **Después de 14 días:** lo devolvemos si se le cobró por error, dos veces, o si algo prometido no funciona y no logramos arreglarlo.
 
-Responda al recibo de Gumroad o escriba a [PENDIENTE: correo de contacto] con el correo de la compra. Le confirmaremos por escrito que recibimos su pedido. El dinero vuelve al mismo medio de pago y su banco puede tardar unos días en mostrarlo.
+Responda al recibo de Gumroad o escriba a cozierclaw5@gmail.com con el correo de la compra. Le confirmaremos por escrito que recibimos su pedido. El dinero vuelve al mismo medio de pago y su banco puede tardar unos días en mostrarlo.
 
 Al devolver el pago completo, la clave deja de abrir el plan. Si había descargado libros para imprimir, debe borrar los archivos y dejar de usar las copias.
 

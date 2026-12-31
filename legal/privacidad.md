@@ -1,12 +1,12 @@
 # Política de privacidad
 
-Vigente desde el [PENDIENTE: fecha de publicación].
+Vigente desde el 31 de diciembre de 2026.
 
 **En breve:** «CIS: ajedrez con Nieve» (en adelante, CIS) no tiene cuentas. Sus partidas, notas y progreso se quedan en su dispositivo. Si compra un plan, el pago lo hace Gumroad. No vendemos sus datos ni ponemos publicidad.
 
 ## Quién responde de sus datos
 
-El responsable es [PENDIENTE: nombre del titular] ([PENDIENTE: RUC]), con domicilio en [PENDIENTE: dirección para avisos]. Para cualquier asunto de privacidad, escriba a [PENDIENTE: correo de contacto].
+El responsable es César Augusto Conde Chipana, con domicilio en [PENDIENTE: provincia], Perú. Para cualquier asunto de privacidad, escriba a cozierclaw5@gmail.com.
 
 ## Qué se queda en su dispositivo
 
@@ -37,7 +37,7 @@ Los de sus compras y reclamos, el tiempo que exijan las leyes tributarias y de c
 
 ## Sus derechos
 
-Puede pedir información sobre sus datos, acceder a ellos, corregirlos, cancelarlos u oponerse a su uso. Escriba a [PENDIENTE: correo de contacto]. No cuesta nada. Si no queda conforme, puede reclamar ante la Autoridad Nacional de Protección de Datos Personales del Perú.
+Puede pedir información sobre sus datos, acceder a ellos, corregirlos, cancelarlos u oponerse a su uso. Escriba a cozierclaw5@gmail.com. No cuesta nada. Si no queda conforme, puede reclamar ante la Autoridad Nacional de Protección de Datos Personales del Perú.
 
 ## Menores de edad
 

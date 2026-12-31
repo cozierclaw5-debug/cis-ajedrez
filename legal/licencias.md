@@ -1,10 +1,10 @@
 # Licencias y créditos
 
-Vigente desde el [PENDIENTE: fecha de publicación].
+Vigente desde el 31 de diciembre de 2026.
 
 ## El programa
 
-«CIS: ajedrez con Nieve» (en adelante, CIS) usa **dartchess**, con licencia GPL-3.0, y por eso la app se distribuye con esa misma licencia. Usted puede usarla, estudiarla, modificarla y compartirla según sus condiciones. Se entrega **sin ninguna garantía**, como dicen sus apartados 15 y 16. El código de cada versión está en [GitHub](https://github.com/cozierclaw5-debug/cis-ajedrez), gratis, y también puede pedirlo a [PENDIENTE: correo de contacto].
+«CIS: ajedrez con Nieve» (en adelante, CIS) usa **dartchess**, con licencia GPL-3.0, y por eso la app se distribuye con esa misma licencia. Usted puede usarla, estudiarla, modificarla y compartirla según sus condiciones. Se entrega **sin ninguna garantía**, como dicen sus apartados 15 y 16. El código de cada versión está en [GitHub](https://github.com/cozierclaw5-debug/cis-ajedrez), gratis, y también puede pedirlo a cozierclaw5@gmail.com.
 
 El análisis usa **Stockfish 19**, un programa aparte y sin cambios, también con licencia GPL-3.0. Su código está en [GitHub](https://github.com/official-stockfish/Stockfish/tree/sf_19).
 

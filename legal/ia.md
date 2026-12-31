@@ -1,6 +1,6 @@
 # Aviso de inteligencia artificial
 
-Vigente desde el [PENDIENTE: fecha de publicación].
+Vigente desde el 31 de diciembre de 2026.
 
 ## Qué es Nieve
 
@@ -30,4 +30,4 @@ Si algún día Nieve usa un servicio de inteligencia artificial en Internet, se 
 
 ## Avisar de una respuesta mala
 
-Escriba a [PENDIENTE: correo de contacto] con la pregunta y la respuesta, o adjunte una captura.
+Escriba a cozierclaw5@gmail.com con la pregunta y la respuesta, o adjunte una captura.
