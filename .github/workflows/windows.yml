@@ -1,0 +1,47 @@
+# Compila la app para Windows y crea la versión descargable. El archivo de Android se adjunta después.
+name: Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compilar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+      - name: Descargar Stockfish 19 y comprobar su huella
+        shell: bash
+        run: herramientas/descargar_motor.sh windows
+      - run: flutter pub get
+      - run: flutter build windows --release --dart-define-from-file=tienda.json
+      - name: Incluir las bibliotecas de Visual C++
+        shell: pwsh
+        run: |
+          $crt = Get-ChildItem "C:\Program Files\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT" -Directory | Select-Object -Last 1
+          foreach ($d in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') { Copy-Item (Join-Path $crt.FullName $d) build\windows\x64\runner\Release }
+      - name: Crear el instalador de un solo archivo
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $version = (Select-String -Path pubspec.yaml -Pattern '^version:\s*([^+\s]+)').Matches[0].Groups[1].Value
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DVersion=$version" windows\instalador.iss
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - name: Crear la versión, o cambiar su instalador si ya existe
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exe="build/instalador/CIS-$VERSION-instalador.exe"
+          huella=$(sha256sum "$exe" | cut -d' ' -f1)
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" "$exe" --clobber
+          else
+            gh release create "v$VERSION" "$exe" --target "$GITHUB_SHA" --title "CIS $VERSION" --notes "**Android:** descargue el archivo .apk. **Windows:** descargue el archivo -instalador.exe. El código de esta versión está en «Source code», abajo. Se entrega sin garantía, hasta donde la ley lo permite. Huella SHA-256 del instalador de Windows: $huella"
+          fi

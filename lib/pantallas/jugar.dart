@@ -338,7 +338,13 @@ class _PantallaJugarState extends State<PantallaJugar> implements Mesa {
     if (m == null) return;
     setState(() {
       _juego!.pistas++;
-      _aviso = trf('Mire {0}.', [conArticulo(p.board.roleAt(m.from)!, m.from)]);
+      // La pista dice para qué mirar esa pieza, sin dar la casilla.
+      final que = p.play(m).isCheck
+          ? 'Mire {0}: puede dar jaque.'
+          : p.board.pieceAt(m.to) != null
+          ? 'Mire {0}: puede capturar algo.'
+          : 'Mire {0}: puede ir a una casilla mejor.';
+      _aviso = trf(que, [conArticulo(p.board.roleAt(m.from)!, m.from)]);
     });
     _guardar();
   }

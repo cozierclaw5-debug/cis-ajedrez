@@ -25,6 +25,7 @@ import '../ui/efectos.dart';
 import '../ui/huella.dart';
 import '../ui/tablero.dart';
 import 'aperturas.dart';
+import 'cuenta.dart' show QuedanTraidas, TopeAnalisis;
 import 'jugar.dart';
 import 'partidas.dart';
 import 'grafico_tiempo.dart';
@@ -326,7 +327,9 @@ class _PantallaAnalizarState extends State<PantallaAnalizar> {
     final t = Theme.of(context);
     final p = _a.posicion, i = _a.informe;
     final Widget dentro;
-    if (p.isGameOver) {
+    if (_a.tope) {
+      dentro = const TopeAnalisis();
+    } else if (p.isGameOver) {
       dentro = Center(
         child: Text(_resultado(p), textAlign: TextAlign.center, style: t.textTheme.titleMedium),
       );
@@ -757,9 +760,12 @@ class _ImportarState extends State<_Importar> {
   }
 
   /// Con varias partidas, se pregunta cuál.
-  Future<void> _elegir(String pgn) async {
+  Future<void> _elegir(String pgn, {bool deLichess = false}) async {
     final l = separarPgn(pgn);
-    if (l.length < 2) return _abrir(pgn);
+    if (l.length < 2) {
+      if (deLichess) await Ambito.cupo(context).anotarTraidas(1);
+      return mounted ? _abrir(pgn) : null;
+    }
     final elegida = await showDialog<String>(
       context: context,
       builder: (context) => SimpleDialog(
@@ -767,7 +773,9 @@ class _ImportarState extends State<_Importar> {
         children: [for (final p in l.take(100)) SimpleDialogOption(onPressed: () => Navigator.pop(context, p.pgn), child: Text(p.titulo))],
       ),
     );
-    if (elegida != null && mounted) _abrir(elegida);
+    if (elegida == null || !mounted) return;
+    if (deLichess) await Ambito.cupo(context).anotarTraidas(1);
+    if (mounted) _abrir(elegida);
   }
 
   Future<void> _archivo() async {
@@ -794,7 +802,7 @@ class _ImportarState extends State<_Importar> {
     try {
       final pgn = await partidasLichess(usuario);
       await prefs.poner('lichess.usuario', usuario.trim());
-      if (mounted) await _elegir(pgn);
+      if (mounted) await _elegir(pgn, deLichess: true);
     } on ErrorLichess catch (e) {
       if (mounted) setState(() => _error = e.motivo);
     } finally {
@@ -820,7 +828,8 @@ class _ImportarState extends State<_Importar> {
             decoration: InputDecoration(labelText: tr('Pegue un FEN o un PGN'), errorText: _error, errorMaxLines: 4),
           ),
           TextButton.icon(onPressed: _ocupado ? null : _archivo, icon: const Icon(Icons.folder_open), label: Text(tr('Abrir un archivo PGN'))),
-          TextButton.icon(onPressed: _ocupado ? null : _lichess, icon: const Icon(Icons.cloud_download_outlined), label: Text(_ocupado ? tr('Trayendo…') : tr('Traer de Lichess'))),
+          TextButton.icon(onPressed: _ocupado || Ambito.cupo(context).topeTraidas == 0 ? null : _lichess, icon: const Icon(Icons.cloud_download_outlined), label: Text(_ocupado ? tr('Trayendo…') : tr('Traer de Lichess'))),
+          const QuedanTraidas(),
         ],
       ),
     ),

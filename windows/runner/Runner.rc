@@ -95,7 +95,7 @@ BEGIN
             VALUE "InternalName", "cis" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 org.dominiototal. All rights reserved." "\0"
             VALUE "OriginalFilename", "cis.exe" "\0"
-            VALUE "ProductName", "cis" "\0"
+            VALUE "ProductName", "cis-ajedrez" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

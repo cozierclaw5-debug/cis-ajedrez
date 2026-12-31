@@ -296,7 +296,7 @@ String explicarValor(Position p, Valor v) {
     v.mate != null
         ? trf('Dan mate {0} en {1}.', [bando(v.signo > 0 ? Side.white : Side.black), v.mate!.abs()])
         : trf('{0} La cifra es {1}: el signo + favorece a las blancas y el − a las negras.', [v.explicacion, v.cifra]),
-    m == 0 ? tr('El material está igualado.') : trf('{0} tienen {1} más de material.', [mayuscula(bando(m > 0 ? Side.white : Side.black)), _peones(m.abs())]),
+    m == 0 ? tr('Ahora mismo el material está igualado.') : trf('Ahora mismo {0} tienen {1} más de material.', [bando(m > 0 ? Side.white : Side.black), _peones(m.abs())]),
   ].join(' ');
 }
 

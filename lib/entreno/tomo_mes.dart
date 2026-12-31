@@ -15,6 +15,7 @@ import 'fichas.dart';
 import 'informe.dart';
 import 'libro.dart';
 import 'tomo.dart' show paginaDelError;
+import '../pantallas/enlaces.dart' show enlaceEjercicio, enlacePosicion, qrPdf;
 
 /// Lo que entra en el tomo de un mes. No inventa nada: errores y fallos guardados, y ejercicios del libro que aún no ha hecho.
 class ContenidoTomo {
@@ -59,13 +60,13 @@ class ContenidoTomo {
 }
 
 /// «Mi tomo del mes»: resumen, sus errores como ejercicios, lo que falló, ejercicios nuevos, las páginas del libro y las soluciones.
-Future<Uint8List> hacerTomoMes(ContenidoTomo c, String nombre, Estudio libro) async {
+Future<Uint8List> hacerTomoMes(ContenidoTomo c, String nombre, Estudio libro, {String servidor = ''}) async {
   final i = c.informe;
   final letra = pw.Font.ttf(await rootBundle.load('assets/fuentes/Inter.ttf')), titulos = pw.Font.ttf(await rootBundle.load('assets/fuentes/SourceSerif4.ttf'));
   final piezas = await piezasPdf();
   pw.Text texto(String s, [double t = 10]) => pw.Text(s, style: pw.TextStyle(fontSize: t, lineSpacing: 2));
   pw.Widget titulo(String s) => pw.Padding(padding: const pw.EdgeInsets.only(bottom: 6), child: pw.Text(s, style: pw.TextStyle(font: titulos, fontSize: 18)));
-  pw.Widget diagrama(int n, Position p, String enunciado) => pw.SizedBox(
+  pw.Widget diagrama(int n, Position p, String enunciado, [String? enlace]) => pw.SizedBox(
     width: 250,
     height: 238,
     child: pw.Column(
@@ -73,7 +74,14 @@ Future<Uint8List> hacerTomoMes(ContenidoTomo c, String nombre, Estudio libro) as
       children: [
         pw.Text('$n. $enunciado', maxLines: 3, style: const pw.TextStyle(fontSize: 9)),
         pw.SizedBox(height: 4),
-        tableroPdf(p, piezas),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.end,
+          children: [
+            tableroPdf(p, piezas),
+            pw.SizedBox(width: 8),
+            qrPdf(enlace ?? enlacePosicion(p), servidor),
+          ],
+        ),
         pw.SizedBox(height: 6),
         texto('${tr('Respuesta:')} ______________________', 9),
       ],
@@ -82,7 +90,7 @@ Future<Uint8List> hacerTomoMes(ContenidoTomo c, String nombre, Estudio libro) as
   String juegan(Side s) => tr(s == Side.white ? 'Juegan las blancas.' : 'Juegan las negras.');
   pw.Widget delLibro(int n, Ejercicio e) {
     final p = posicionDesdeFen(e.positionFen);
-    return diagrama(n, p, '${e.statement.startsWith('Juega') ? '' : '${juegan(p.turn)} '}${e.statement}');
+    return diagrama(n, p, '${e.statement.startsWith('Juega') ? '' : '${juegan(p.turn)} '}${e.statement}', enlaceEjercicio(e.exerciseId));
   }
 
   final deErrores = c.errores.length, deFallados = deErrores + c.fallados.length;
@@ -114,6 +122,7 @@ Future<Uint8List> hacerTomoMes(ContenidoTomo c, String nombre, Estudio libro) as
           pw.NewPage(),
           titulo(tr('Sus partidas, otra vez')),
           texto(tr('Cada diagrama sale de una partida suya. Busque una jugada mejor que la que hizo.')),
+          texto(tr('Apunte la cámara del teléfono al código de cada diagrama para seguirlo en CIS con Nieve.')),
           pw.SizedBox(height: 10),
           pw.Wrap(
             spacing: 20,

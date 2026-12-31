@@ -91,7 +91,7 @@ Future<ContenidoCopia> leerCopia(Repositorio r, String texto) async {
   bool pagina(String? e, int? p) => e == null ? p == null : ediciones.containsKey(e) && (p == null || p >= 1 && p <= ediciones[e]!);
   for (final i in c.intentos) {
     final e = ejercicios[i.exerciseId];
-    if (e == null && !r.abierto(int.tryParse(i.exerciseId.substring(1, 2)) ?? 0)) throw const CopiaInvalida(bool.fromEnvironment('CIS_GRATIS') ? 'La copia tiene ejercicios de los volúmenes II a IV, que no están en la app gratis.' : 'La copia tiene ejercicios de los volúmenes II a IV. Active antes el Caballo de plata en Cuenta y plan.');
+    if (e == null && !r.abierto(int.tryParse(i.exerciseId.substring(1, 2)) ?? 0)) throw const CopiaInvalida('La copia tiene ejercicios de los volúmenes II a IV. Active antes el Caballo de plata en Cuenta y plan.');
     if (e == null) throw CopiaInvalida('La copia menciona un ejercicio que no está en esta edición: {0}.', [i.exerciseId]);
     if (i.seconds < 0 || i.errors < 0 || i.hintsUsed < 0) throw const CopiaInvalida('La copia contiene un intento con valores imposibles.');
     if (i.moves.isEmpty) continue; // Hay ejercicios sin posición.

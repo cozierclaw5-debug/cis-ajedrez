@@ -1,12 +1,13 @@
 name: cis
 description: "Chess Intelligence System: estudio de Ajedrez, Dominio Total."
 publish_to: 'none'
-version: 0.25.0+28
+version: 0.28.0+31
 
 environment:
   sdk: ^3.14.4
 
 dependencies:
+  archive: ^4.0.0
   crypto: ^3.0.8
   dartchess: ^0.15.1
   drift: ^2.36.0

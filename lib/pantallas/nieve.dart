@@ -348,6 +348,7 @@ class _PantallaNieveState extends State<PantallaNieve> {
             onSubmitted: (_) => _enviar(),
             decoration: InputDecoration(
               labelText: tr('Escribir a Nieve'),
+              helperText: Ambito.cupo(context).sinTope ? null : trf('Plan gratis: le quedan {0} minutos de charla hoy.', [Ambito.cupo(context).minutos]),
               suffixIcon: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

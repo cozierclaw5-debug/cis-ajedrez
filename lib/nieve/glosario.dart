@@ -43,6 +43,10 @@ const glosario = [
   Termino('Dama', ['dama', 'reina'], 'Se mueve en línea recta o en diagonal, cuantas casillas quiera, sin saltar piezas.'),
   Termino('Rey', ['rey'], 'Se mueve una casilla en cualquier dirección, nunca a una casilla atacada. También puede enrocar.'),
   Termino('Peón', ['peon'], 'Avanza una casilla, o dos si está en su casilla inicial. Captura en diagonal, una casilla hacia delante. Al llegar a la última fila corona.'),
+  Termino('Apertura', ['apertura', 'aperturas'], 'Son las primeras jugadas de la partida. En ellas se sacan los caballos y alfiles, se pelea por el centro y se enroca para proteger al rey.'),
+  Termino('Medio juego', ['medio juego', 'mediojuego'], 'Es la parte que sigue a la apertura, con las piezas ya fuera. Es cuando se hacen planes, se ataca y se busca ganar material.'),
+  Termino('Desarrollo', ['desarrollo', 'desarrollar'], 'Es sacar las piezas de su casilla inicial a lugares donde ayuden, sobre todo caballos y alfiles, al empezar la partida.'),
+  Termino('Gambito', ['gambito', 'gambitos'], 'Es una apertura en la que se entrega un peón, o a veces una pieza, para sacar las piezas antes o ganar el centro.'),
   Termino('Notación', ['notacion', 'algebraica'], 'Cada jugada se escribe con la letra de la pieza y la casilla de llegada: R rey, D dama, T torre, A alfil y C caballo. El peón no lleva letra. La x indica captura, + jaque, # mate y 0-0 enroque corto.', pagina: 1),
   Termino('Stockfish', ['stockfish', 'motor'], 'Es el programa que calcula las jugadas en esta app. Da una cifra en puntos: con +1,00 las blancas están mejor más o menos en un peón. El signo − favorece a las negras.'),
 ];

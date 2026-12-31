@@ -3,7 +3,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app.dart';
 import '../cuenta/cuenta.dart';
-import '../datos/chesscom.dart' show codigoGratis;
 import '../idioma/idioma.dart';
 import '../ui/comunes.dart';
 
@@ -14,7 +13,7 @@ String avisoLegal() => [
   'CIS es un proyecto independiente. No está afiliado a Chess.com, Lichess, Stockfish, ChessCam ni la FIDE. Sus nombres y marcas son de sus dueños.',
 ].map(tr).join('\n\n');
 
-/// Enlaces a las condiciones, dentro de Ajustes. En la app gratis llevan a su página de GitHub. No salen en la versión personal, que no vende ni guarda nada fuera del dispositivo.
+/// Enlaces a las condiciones, dentro de Ajustes. Solo en la versión con cuentas: la personal no vende ni guarda nada fuera del dispositivo.
 class InformacionLegal extends StatelessWidget {
   const InformacionLegal({super.key, this.abrir = _navegador, this.cuenta});
 
@@ -35,21 +34,15 @@ class InformacionLegal extends StatelessWidget {
     'licencias': ('Licencias, créditos y código fuente', Icons.code),
   };
 
-  static const paginasGratis = {
-    '/blob/main/PRIVACIDAD.md': ('Política de privacidad', Icons.lock_outline),
-    '/blob/main/AVISO.md': ('Licencias, créditos y código fuente', Icons.code),
-    '/issues': ('Informar de un problema', Icons.bug_report_outlined),
-  };
-
   @override
   Widget build(BuildContext context) {
     final c = cuenta ?? Ambito.cuenta(context);
-    if (!c.soloVolumen1) return const SizedBox.shrink();
+    if (!c.activa) return const SizedBox.shrink();
     Future<void> ver(String p) async {
       final avisos = ScaffoldMessenger.of(context);
       var bien = false;
       try {
-        bien = await abrir(c.gratis ? Uri.parse('$codigoGratis$p') : c.pagina(p));
+        bien = await abrir(c.pagina(p));
       } catch (_) {}
       if (!bien) avisos.showSnackBar(SnackBar(content: Text(tr('No se pudo abrir el navegador.'))));
     }
@@ -58,7 +51,9 @@ class InformacionLegal extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Titulo(tr('Información legal')),
-        for (final MapEntry(key: p, value: (titulo, icono)) in (c.gratis ? paginasGratis : paginas).entries) Fila(tr(titulo), icono: icono, alPulsar: () => ver(p)),
+        for (final MapEntry(key: p, value: (titulo, icono)) in paginas.entries)
+          // La versión de clientes explica el desistimiento junto a las devoluciones.
+          if (c.tienda == null || p != 'desistir') Fila(tr(titulo), icono: icono, alPulsar: () => ver(p)),
       ],
     );
   }

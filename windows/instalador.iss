@@ -1,9 +1,9 @@
 ; Un solo archivo que instala CIS y lo abre. Lo compila .github/workflows/windows.yml con Inno Setup.
 [Setup]
-AppId=CIS
+AppId=CIS-Ajedrez
 AppName=CIS: ajedrez con Nieve
 AppVersion={#Version}
-DefaultDirName={autopf}\CIS
+DefaultDirName={autopf}\CIS Ajedrez
 PrivilegesRequired=lowest
 DisableProgramGroupPage=yes
 DisableDirPage=yes
@@ -23,8 +23,8 @@ Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
 
 [Icons]
-Name: "{autoprograms}\CIS"; Filename: "{app}\cis.exe"
-Name: "{autodesktop}\CIS"; Filename: "{app}\cis.exe"
+Name: "{autoprograms}\CIS Ajedrez"; Filename: "{app}\cis.exe"
+Name: "{autodesktop}\CIS Ajedrez"; Filename: "{app}\cis.exe"
 
 [Run]
 Filename: "{app}\cis.exe"; Description: "Abrir CIS"; Flags: nowait postinstall skipifsilent

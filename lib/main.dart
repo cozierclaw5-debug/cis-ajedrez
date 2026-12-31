@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'app.dart';
 import 'datos/base.dart';
-import 'datos/repositorio.dart';
+import 'datos/perfiles.dart';
 import 'idioma/idioma.dart';
+import 'pantallas/perfiles.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     for (final f in ['Inter', 'SourceSerif4']) {
@@ -25,6 +25,7 @@ void main() {
     );
     yield LicenseEntryWithLineBreaks(['DejaVu Sans'], tr('Las piezas del tablero de los libros son dibujos de la fuente DejaVu Sans, basada en Bitstream Vera. Copyright 2003 Bitstream, Inc. Los cambios de DejaVu son de dominio público. https://dejavu-fonts.github.io/License.html'));
   });
-  final base = Base(driftDatabase(name: 'cis', native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory)));
-  runApp(Cis(repositorio: Repositorio(base), bienvenida: true));
+  final perfiles = Perfiles(await getApplicationSupportDirectory());
+  await perfiles.cargar();
+  runApp(Casa(perfiles: perfiles, abrir: (nombre) => Base(driftDatabase(name: nombre, native: const DriftNativeOptions(databaseDirectory: getApplicationSupportDirectory)))));
 }

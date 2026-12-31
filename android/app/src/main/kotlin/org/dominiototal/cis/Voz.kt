@@ -92,6 +92,18 @@ object ModeloVoz {
     }
 }
 
+/** Solo valen las voces españolas ya instaladas que no usan la red. */
+fun vozEspanola(t: TextToSpeech): Voice? {
+    val voces = try {
+        t.voices.orEmpty()
+    } catch (e: RuntimeException) {
+        emptySet<Voice>() // Algunos motores fallan al enumerarlas.
+    }
+    return voces
+        .filter { it.locale.language == "es" && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
+        .maxByOrNull { (if (it.locale.country == java.util.Locale.getDefault().country) 1000 else 0) + it.quality }
+}
+
 /**
  * Oído (Vosk) y habla (la voz del sistema) de Nieve. Ambos funcionan sin Internet.
  * El audio se analiza en memoria: no se guarda ni se envía. Solo se conecta para descargar el modelo.
@@ -346,16 +358,8 @@ class Voz : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandler, Event
         habla = nueva
     }
 
-    /** Solo valen las voces españolas ya instaladas que no usan la red. */
     private fun elegirVoz(t: TextToSpeech): Boolean {
-        val voces = try {
-            t.voices.orEmpty()
-        } catch (e: RuntimeException) {
-            emptySet<Voice>() // Algunos motores fallan al enumerarlas.
-        }
-        val v = voces
-            .filter { it.locale.language == "es" && !it.isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features.orEmpty() }
-            .maxByOrNull { (if (it.locale.country == java.util.Locale.getDefault().country) 1000 else 0) + it.quality } ?: return false
+        val v = vozEspanola(t) ?: return false
         if (t.setVoice(v) != TextToSpeech.SUCCESS) return false
         t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(id: String) {}

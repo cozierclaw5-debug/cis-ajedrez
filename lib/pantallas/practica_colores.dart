@@ -25,12 +25,14 @@ class _PantallaColoresState extends State<PantallaColores> {
   bool? _contrarreloj; // Nulo hasta elegir.
   var _casilla = Square.a1, _hechas = 0, _bien = 0, _fin = false;
   String? _nota;
+  var _pista = false;
 
   void _empezar(bool contra) => setState(() {
     _contrarreloj = contra;
     _hechas = _bien = 0;
     _fin = false;
     _nota = null;
+    _pista = false;
     _inicio = _repo.ahora();
     _reloj
       ..reset()
@@ -52,6 +54,7 @@ class _PantallaColoresState extends State<PantallaColores> {
       _hechas++;
       if (bien) _bien++;
       _nota = trf('{0}: {1} es {2}. {3} + {4} = {5}, {6}.', [bien ? tr('Sí') : tr('No'), _casilla.name, esClara(_casilla) ? tr('clara') : tr('oscura'), _casilla.file + 1, _casilla.rank + 1, suma, suma.isEven ? tr('par') : tr('impar')]);
+      _pista = false;
       _otra();
     });
     if (_contrarreloj == false && _hechas == _rondas) _terminar();
@@ -119,7 +122,12 @@ class _PantallaColoresState extends State<PantallaColores> {
               ],
             ),
             const SizedBox(height: 16),
-            if (_nota != null) Text(_nota!, textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+            // Debajo ya está la casilla siguiente: se dice que la explicación es de la anterior.
+            if (_nota != null) Text(trf('La anterior. {0}', [_nota!]), textAlign: TextAlign.center, style: t.textTheme.bodyLarge),
+            if (!contra)
+              _pista
+                  ? Text(tr('Un truco: sume el número de la columna (a es 1) y el de la fila. Si da par, es oscura; si da impar, clara.'), textAlign: TextAlign.center)
+                  : TextButton(onPressed: () => setState(() => _pista = true), child: Text(tr('Pista'))),
           ],
         },
       ),

@@ -236,7 +236,7 @@ String _desdeIngles(String t) => t
 String _aIngles(String s) => s.replaceAllMapped(RegExp(r'^[RDTAC](?=[a-h1-8x])|(?<==)[RDTAC]|(?<=[18])[DTAC](?![a-z])'), (m) => _delLibro[m[0]!]!);
 
 /// Las jugadas del libro están en español, sea cual sea el idioma de la app.
-T _enEspanol<T>(T Function() leer) {
+T enEspanol<T>(T Function() leer) {
   final antes = ingles;
   ingles = false;
   try {
@@ -250,7 +250,7 @@ T _enEspanol<T>(T Function() leer) {
 Lectura _leer(Position p, String texto) {
   if (!ingles) return leerJugada(p, texto);
   final t = _desdeIngles(texto);
-  return _enEspanol(() {
+  return enEspanol(() {
     final r = leerJugada(p, t);
     return r is LecturaIlegal && t != texto ? leerJugada(p, texto) : r;
   });
@@ -305,7 +305,7 @@ Correccion corregir(Ejercicio e, String texto) {
   var p = posicionDesdeFen(e.positionFen);
   if (e.kind == 'amenaza') p = Chess(board: p.board, turn: p.turn.opposite, castles: p.castles, halfmoves: p.halfmoves, fullmoves: p.fullmoves);
   // La refutación responde a la captura que propone el enunciado.
-  if (e.kind == 'refutacion') p = p.play((_enEspanol(() => leerJugada(p, RegExp(r'1[.…]\s*(\S+)').firstMatch(e.statement)![1]!)) as LecturaUnica).jugada);
+  if (e.kind == 'refutacion') p = p.play((enEspanol(() => leerJugada(p, RegExp(r'1[.…]\s*(\S+)').firstMatch(e.statement)![1]!)) as LecturaUnica).jugada);
   if (e.kind == 'al_paso' && _sin(texto) == 'no') return segun(r == 'no');
   final varias = e.kind == 'capturas' || e.kind == 'respuestas' || e.kind == 'al_paso';
   final dadas = <String>{};
@@ -325,7 +325,7 @@ Correccion corregir(Ejercicio e, String texto) {
   }
   final buenas = {
     for (final x in r is List ? r.cast<String>() : r == 'no' ? const <String>[] : [r as String])
-      if (_enEspanol(() => leerJugada(p, x)) case LecturaUnica(:final jugada)) jugada.uci,
+      if (enEspanol(() => leerJugada(p, x)) case LecturaUnica(:final jugada)) jugada.uci,
   };
   if (_mismos(dadas, buenas)) return const Correccion(Juicio.bien);
   if (e.kind == 'amenaza') {

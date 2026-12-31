@@ -402,7 +402,7 @@ Intencion interpretar(String texto, Position p, {bool enMesa = false, Explorador
   if (hay(r'\b(evalua|evaluacion|como (va|esta) la (partida|posicion)|voy (ganando|perdiendo))\b')) return const QuienEstaMejor();
   if (hay(r'^(y )?(fue|era|es) (buena|mala)\b|\bacerte\b|\bme equivoque\b')) return const JuzgarUltima();
   if (hay(r'\bamenaz|\bque (quiere|pretende|busca)n? (el rival|las (blancas|negras))\b')) return const Amenazas();
-  if (hay(r'\b(mejor(es)? jugadas?|que (juego|jugar|muevo|mover|jugarias|harias|debo jugar)|recomiendas|recomienda|sugiere|sugieres|analiza|analizar|que dice stockfish)\b')) return const MejorJugada();
+  if (hay(r'\b(mejor(es)? jugadas?|que (juego|jugar|muevo|mover|jugarias|harias|debo jugar)|recomiendas|recomienda|sugiere|sugieres|analiza|analizar|que dice stockfish|que (?:me )?conviene (?:jugar|mover))\b')) return const MejorJugada();
   if (hay(r'\bque (deberia |debo |me toca |puedo )?(estudi|practic|repas|entren)|\b(que|cual) ejercicios? (hago|toca|sigue|me toca)\b|\bsiguiente ejercicio\b')) return const QueEstudiar();
   if (hay(r'\b(progreso|racha|como voy|estadisticas?)\b|\bcuant[oa]s\b.*\b(ejercicios?|aprob|resol|hice|fall)')) {
     return VerProgreso(hay(r'\bayer\b') ? 1 : hay(r'\bhoy\b') ? 0 : null);

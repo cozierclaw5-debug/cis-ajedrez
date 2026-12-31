@@ -84,6 +84,13 @@ class Analizador extends ChangeNotifier {
   Position get posicion => partida.posicion;
   bool get oculto => antes && juicio == null;
 
+  /// Dice si el plan deja analizar una partida. Nulo: siempre.
+  bool Function(Partida)? permiso;
+
+  /// Se llegó al tope del día: hay que decirlo en vez de analizar.
+  var tope = false;
+  bool _dejan() => !(tope = repaso == null && !(permiso?.call(partida) ?? true));
+
   /// La partida tal como estaba antes de probar otra jugada sobre ella.
   Partida? apartada;
 
@@ -93,6 +100,7 @@ class Analizador extends ChangeNotifier {
 
   void abrir(Partida p, {Repaso? repaso}) {
     apartada = null;
+    tope = false;
     if (avance != null) _repasoActual++;
     avance = null;
     falloRepaso = null;
@@ -146,6 +154,11 @@ class Analizador extends ChangeNotifier {
 
   Future<void> analizar() async {
     if (posicion.isGameOver) return;
+    if (!_dejan()) {
+      _seguir = false;
+      _parar();
+      return notifyListeners();
+    }
     _seguir = true;
     final yo = ++_turno;
     unawaited(_escucha?.cancel());
@@ -320,6 +333,7 @@ class Analizador extends ChangeNotifier {
   /// Repasa la partida abierta y deja el resultado en [repaso].
   Future<void> repasarAbierta({Duration porJugada = const Duration(milliseconds: 500)}) async {
     if (partida.jugadas.isEmpty) return;
+    if (!_dejan()) return notifyListeners();
     _seguir = false;
     if (estado != EstadoMotor.parado) _parar();
     final yo = _repasoActual + 1;

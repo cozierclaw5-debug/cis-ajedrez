@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as ruta;
 
 import '../idioma/idioma.dart';
+import 'tienda.dart';
 
 /// Error que la persona puede leer.
 class ErrorCuenta implements Exception {
@@ -26,17 +28,22 @@ class ErrorCuenta implements Exception {
 /// Días que el plan sigue abierto sin conexión después de su fecha.
 const graciaSinConexion = Duration(days: 7);
 
+/// Días que una clave de la tienda vale sin volver a preguntar, antes de la gracia.
+const sinPreguntar = Duration(days: 23);
+
+/// Nombres de archivo que se aceptan de fuera.
+final _nombre = RegExp(r'^[a-z0-9-]+\.(?:json|pdf|txt)$');
+
 /// La cuenta de la persona, su plan y los volúmenes que da.
 ///
-/// Sin servidor (la versión personal) no hay cuentas y todo está abierto.
+/// Sin servidor ni tienda (la versión personal) no hay cuentas y todo está abierto.
+/// Con [tienda], la versión de clientes, la llave es la clave de Gumroad y los volúmenes llegan en un archivo.
 /// Se guarda aparte de la base para que la llave no entre en las copias de seguridad.
 class Cuenta extends ChangeNotifier {
-  Cuenta({this.servidor = const String.fromEnvironment('CIS_SERVIDOR'), this.gratis = const bool.fromEnvironment('CIS_GRATIS'), required this.carpeta, DateTime Function()? reloj}) : _ahora = reloj ?? DateTime.now;
+  Cuenta({this.servidor = const String.fromEnvironment('CIS_SERVIDOR'), this.tienda = Tienda.deLaApp, required this.carpeta, DateTime Function()? reloj}) : _ahora = reloj ?? DateTime.now;
 
   final String servidor;
-
-  /// La app gratis que se reparte sin cuentas: solo el volumen I y sin nada de los planes.
-  final bool gratis;
+  final Tienda? tienda;
 
   /// Carpeta de datos de la app. Se pide solo si hay servidor.
   final Future<Directory> Function() carpeta;
@@ -45,10 +52,7 @@ class Cuenta extends ChangeNotifier {
   Map<String, dynamic> _d = {};
   var _faltan = false;
 
-  bool get activa => servidor.isNotEmpty;
-
-  /// Dentro de la app solo va el volumen I.
-  bool get soloVolumen1 => activa || gratis;
+  bool get activa => servidor.isNotEmpty || tienda != null;
   bool get dentro => _d['llave'] != null;
   String get usuario => _d['usuario'] as String? ?? '';
   String get correo => _d['correo'] as String? ?? '';
@@ -69,13 +73,24 @@ class Cuenta extends ChangeNotifier {
   bool get oro => _vigente && _d['plan'] == 'oro';
 
   /// Para las funciones del plan más alto: abiertas en la versión personal y con la Dama de oro.
-  bool get todoAbierto => !soloVolumen1 || oro;
+  bool get todoAbierto => !activa || oro;
 
   /// Cuántos libros en PDF puede imprimir ya.
   int get libros => oro ? (_d['libros'] as List? ?? const []).length : 0;
 
+  /// La novedad más reciente que la persona aún no ha cerrado. El servidor las da antes a la Dama de oro.
+  ({String id, String titulo, String texto})? get novedad {
+    if (!dentro) return null;
+    for (final x in (_d['novedades'] as List? ?? const []).cast<Map<String, dynamic>>()) {
+      if (!(_d['vistas'] as List? ?? const []).contains(x['id'])) return (id: x['id'] as String, titulo: x['titulo'] as String, texto: x['texto'] as String);
+    }
+    return null;
+  }
+
+  Future<void> cerrarNovedad(String id) => _guardar({..._d, 'vistas': [...?_d['vistas'] as List?, id]});
+
   /// Volúmenes que se pueden abrir ahora. Nulo: todos.
-  Set<int>? get volumenes => !soloVolumen1 ? null : (plata && bajados ? const {1, 2, 3, 4} : const {1});
+  Set<int>? get volumenes => !activa ? null : (plata && bajados ? const {1, 2, 3, 4} : const {1});
 
   /// Los volúmenes de pago están enteros en el dispositivo.
   bool get bajados => activa && _d['volumenes'] != null && !_faltan;
@@ -162,6 +177,7 @@ class Cuenta extends ChangeNotifier {
   /// Pregunta al servidor qué plan hay. Sin conexión no cambia nada.
   Future<void> actualizar() async {
     if (!dentro) return;
+    if (tienda != null) return _comprobar();
     final Map<String, dynamic> r;
     try {
       r = await _pedir('GET', 'yo');
@@ -172,7 +188,8 @@ class Cuenta extends ChangeNotifier {
     await _guardar({
       'llave': _d['llave'],
       'volumenes': ?_d['volumenes'],
-      for (final k in const ['usuario', 'correo', 'plan', 'periodo', 'hasta', 'termina', 'pagoPendiente', 'libros']) k: ?r[k],
+      for (final k in const ['usuario', 'correo', 'plan', 'periodo', 'hasta', 'termina', 'pagoPendiente', 'libros', 'novedades']) k: ?r[k],
+      'vistas': ?_d['vistas'],
     });
   }
 
@@ -185,7 +202,7 @@ class Cuenta extends ChangeNotifier {
     var van = 0;
     for (final x in l) {
       final nombre = x['nombre'] as String, suma = x['sha256'] as String, f = archivo(nombre);
-      if (!RegExp(r'^[a-z0-9-]+\.(?:json|pdf|txt)$').hasMatch(nombre)) throw const ErrorCuenta('El servidor respondió algo que CIS no entiende.');
+      if (!_nombre.hasMatch(nombre)) throw const ErrorCuenta('El servidor respondió algo que CIS no entiende.');
       if (!f.existsSync() || sha256.convert(await f.readAsBytes()).toString() != suma) {
         final b = await _conectar(espera: const Duration(minutes: 5), (c) async {
           final r = await _abrir(c, 'GET', 'volumenes/$nombre', null);
@@ -206,14 +223,134 @@ class Cuenta extends ChangeNotifier {
     await _guardar({..._d, 'volumenes': {for (final x in l) x['nombre'] as String: x['sha256']}});
   }
 
+  // Tienda: una clave por compra
+
+  /// Dispositivos e instalaciones que admite una clave. En Gumroad se puede volver a cero.
+  static const usosPorClave = 10;
+
+  /// Lo que Gumroad sabe de la clave en un producto. Nulo si no es de ese producto.
+  Future<Map<String, dynamic>?> _preguntar(Producto p, String clave, {bool contar = false}) => _conectar((c) async {
+    final q = await c.postUrl(Uri.parse('${tienda!.api}/licenses/verify'));
+    q.headers.contentType = ContentType('application', 'x-www-form-urlencoded', charset: 'utf-8');
+    q.write(Uri(queryParameters: {'product_id': p.id, 'license_key': clave, 'increment_uses_count': '$contar'}).query);
+    final r = await q.close();
+    Object? j;
+    try {
+      j = jsonDecode(await utf8.decodeStream(r));
+    } on FormatException {
+      j = null;
+    }
+    // Solo un «no» claro de Gumroad quita el plan. Un fallo suyo no.
+    if (r.statusCode == 404 && j is Map && j['success'] == false) return null;
+    if (r.statusCode != 200 || j is! Map<String, dynamic> || j['success'] != true || j['purchase'] is! Map) throw const ErrorCuenta('Gumroad no responde bien. Pruebe dentro de unos minutos.', 502);
+    return j;
+  });
+
+  /// Cuándo acaba lo comprado: nulo si sigue. Lanza un error si ya acabó.
+  DateTime? _fin(Map<dynamic, dynamic> compra) {
+    if (compra['refunded'] == true || compra['chargebacked'] == true || compra['disputed'] == true && compra['dispute_won'] != true) throw const ErrorCuenta('Esa compra se devolvió, así que su clave ya no abre el plan.', 410);
+    DateTime? fin;
+    for (final k in const ['subscription_ended_at', 'subscription_cancelled_at', 'subscription_failed_at']) {
+      final f = DateTime.tryParse('${compra[k] ?? ''}');
+      if (f != null && (fin == null || f.isBefore(fin))) fin = f;
+    }
+    if (fin != null && !fin.isAfter(_ahora())) throw const ErrorCuenta('La suscripción de esa clave terminó. Renuévela en Gumroad y vuelva a probar.', 410);
+    return fin;
+  }
+
+  Future<void> _anotar(String clave, String plan, Map<dynamic, dynamic> compra) async {
+    final fin = _fin(compra), limite = _ahora().add(sinPreguntar);
+    await _guardar({
+      'llave': clave,
+      'plan': plan,
+      'periodo': '${compra['recurrence']}'.startsWith('year') ? 'anio' : 'mes',
+      // [_vigente] suma la gracia: una clave cancelada no debe durar más que lo pagado.
+      'hasta': (fin == null || limite.isBefore(fin) ? limite : fin.subtract(graciaSinConexion)).millisecondsSinceEpoch,
+      'termina': ?fin?.millisecondsSinceEpoch,
+      'volumenes': ?_d['volumenes'],
+      'vistas': ?_d['vistas'],
+    });
+  }
+
+  /// Abre el plan de una clave recién comprada.
+  Future<void> activar(String texto) async {
+    final clave = texto.trim().toUpperCase();
+    if (!RegExp(r'^[A-Z0-9]{4,}(-[A-Z0-9]{4,})+$').hasMatch(clave)) throw const ErrorCuenta('Eso no parece una clave. Cópiela entera desde Gumroad, con sus guiones.', 400);
+    for (final MapEntry(key: plan, value: p) in tienda!.productos.entries) {
+      final r = await _preguntar(p, clave);
+      if (r == null) continue;
+      _fin(r['purchase'] as Map);
+      if (_d['llave'] != clave) {
+        if ((r['uses'] as num? ?? 0) >= usosPorClave) throw const ErrorCuenta('Esa clave ya se usó en demasiados dispositivos. Escríbanos y lo arreglamos.', 403);
+        await _preguntar(p, clave, contar: true);
+      }
+      return _anotar(clave, plan, r['purchase'] as Map);
+    }
+    throw const ErrorCuenta('Gumroad no reconoce esa clave. Revise que esté completa.', 404);
+  }
+
+  Future<void> _comprobar() async {
+    final clave = _d['llave'] as String, plan = _d['plan'] as String? ?? '';
+    final p = tienda!.productos[plan];
+    if (p == null) return;
+    final r = await _preguntar(p, clave);
+    if (r == null) {
+      await _olvidar();
+      throw const ErrorCuenta('Gumroad ya no reconoce su clave.', 404);
+    }
+    try {
+      await _anotar(clave, plan, r['purchase'] as Map);
+    } on ErrorCuenta {
+      await _olvidar();
+      rethrow;
+    }
+  }
+
+  /// Guarda los volúmenes II a IV del archivo que entrega Gumroad. Comprueba cada capítulo antes de aceptar nada.
+  Future<void> abrirArchivo(File f) async {
+    if (!plata) throw const ErrorCuenta('Active antes su clave.', 403);
+    const malo = ErrorCuenta('Ese no es el archivo de los volúmenes, o se descargó a medias. Descárguelo otra vez desde Gumroad.', 422);
+    final Map<String, String> sumas;
+    final Archive zip;
+    final entrada = InputFileStream(f.path);
+    try {
+      try {
+        zip = ZipDecoder().decodeStream(entrada);
+        final j = jsonDecode(utf8.decode(zip.findFile('indice.json')!.readBytes()!)) as Map<String, dynamic>;
+        sumas = {for (final x in (j['archivos'] as List).cast<Map<String, dynamic>>()) x['nombre'] as String: x['sha256'] as String};
+      } catch (_) {
+        throw malo;
+      }
+      if (sumas.isEmpty || sumas.keys.any((n) => !_nombre.hasMatch(n))) throw malo;
+      final dir = await Directory(ruta.join(_dir.path, 'volumenes')).create(recursive: true);
+      for (final MapEntry(key: n, value: suma) in sumas.entries) {
+        final Uint8List? b;
+        try {
+          b = zip.findFile(n)?.readBytes();
+        } catch (_) {
+          throw malo;
+        }
+        if (b == null || sha256.convert(b).toString() != suma) throw malo;
+        final nuevo = File(ruta.join(dir.path, '$n.nuevo'));
+        await nuevo.writeAsBytes(b, flush: true);
+        await nuevo.rename(archivo(n).path);
+      }
+    } finally {
+      await entrada.close();
+    }
+    _faltan = false;
+    await _guardar({..._d, 'volumenes': sumas});
+  }
+
   /// Dirección para el navegador, ya con la sesión abierta. Vale una vez y dos minutos.
   Future<Uri> enlaceCuenta({bool planes = false}) async => Uri.parse('${(await _pedir('POST', 'enlace', const {}))['url']}${planes ? '&a=planes' : ''}');
-  Uri pagina(String p) => Uri.parse('$servidor/${ingles ? 'en/' : ''}$p');
+  Uri pagina(String p) => Uri.parse(tienda != null ? '$codigoClientes/blob/main/legal/$p.md' : '$servidor/${ingles ? 'en/' : ''}$p');
 
   /// Los capítulos bajados se conservan, cerrados, por si vuelve a entrar.
   Future<void> _olvidar() => _guardar({'volumenes': ?_d['volumenes']});
 
   Future<void> salir() async {
+    if (tienda != null) return _olvidar();
     try {
       await _pedir('POST', 'salir', const {});
     } on ErrorCuenta {

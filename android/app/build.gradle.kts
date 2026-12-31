@@ -19,7 +19,7 @@ android {
 
     defaultConfig {
         // La app pública lleva otro nombre interno para poder convivir con la personal.
-        applicationId = System.getenv("CIS_ID") ?: "org.dominiototal.cis"
+        applicationId = System.getenv("CIS_ID") ?: "org.dominiototal.cis.gratis"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

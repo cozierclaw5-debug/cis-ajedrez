@@ -8,7 +8,9 @@ import '../entreno/libro.dart';
 import '../entreno/puertas.dart';
 import '../ui/comunes.dart';
 import '../ui/pixel.dart';
+import 'audio_mes.dart';
 import 'camino.dart';
+import 'cuenta.dart';
 import 'derrotas.dart';
 import 'ejercicio.dart';
 import 'inicio.dart';
@@ -68,6 +70,8 @@ class _PantallaInformeState extends State<PantallaInforme> {
                 ),
               ),
               if (!i.vacio) ...[
+                const SizedBox(height: 10),
+                FilaPlan(tr('El audio de su mes'), oro: true, sub: tr('Nieve se lo cuenta, para escuchar sin mirar la pantalla'), icono: Icons.headphones, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PantallaAudioMes(informe: i)))),
                 Titulo(tr('Lo que hizo')),
                 Fila(tr('Tiempo'), valor: horas == 0 ? '$minutos min' : '$horas h $minutos min'),
                 Fila(tr('Ejercicios del libro'), valor: '${i.ejercicios}'),

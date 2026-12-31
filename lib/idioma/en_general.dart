@@ -226,7 +226,7 @@ const enGeneral = <String, String>{
   'Voz de Nieve': 'Nieve\'s voice',
   'Voz, velocidad, dictado y «Hola, Nieve»': 'Voice, speed, dictation and “Hey, Nieve”',
   'Sus datos': 'Your data',
-  'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o Lichess, o descarga la voz de Nieve.': 'Everything is stored on this device. CIS only uses the Internet if you connect your Chess.com or Lichess username, or download Nieve\'s voice.',
+  'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o descarga la voz de Nieve.': 'Everything is stored on this device. CIS only uses the Internet if you connect your Chess.com user or download Nieve\'s voice.',
   'Exportar copia de seguridad': 'Export a backup',
   'Notas, intentos, lectura, marcadores y análisis. El archivo no va cifrado.': 'Notes, attempts, reading, bookmarks and analyses. The file is not encrypted.',
   'Restaurar una copia': 'Restore a backup',

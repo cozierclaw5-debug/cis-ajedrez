@@ -80,7 +80,7 @@ class _PantallaTomoState extends State<PantallaTomo> {
                 const SizedBox(height: 16),
                 if (abierto)
                   FilledButton(
-                    onPressed: _ocupado || c.vacio ? null : () => _crear('tomo-${mes.year}-${'${mes.month}'.padLeft(2, '0')}.pdf', (n, l) => hacerTomoMes(c, n, l)),
+                    onPressed: _ocupado || c.vacio ? null : () => _crear('tomo-${mes.year}-${'${mes.month}'.padLeft(2, '0')}.pdf', (n, l) => hacerTomoMes(c, n, l, servidor: Ambito.cuenta(context).servidor)),
                     child: Text(_ocupado ? tr('Creando el tomo…') : tr('Crear mi tomo')),
                   )
                 else ...[

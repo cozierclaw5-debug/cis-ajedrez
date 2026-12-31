@@ -15,15 +15,19 @@ import '../ajedrez/notacion.dart';
 import '../ajedrez/partida.dart';
 import '../ajedrez/repaso.dart' show probabilidad;
 import '../ajedrez/sesion.dart';
+import '../cuenta/cuenta.dart';
+import '../cuenta/cupo.dart';
 import '../datos/repositorio.dart';
 import '../entreno/libro.dart';
 import '../pantallas/armazon.dart' show Seccion;
 import 'acciones.dart';
 import 'aperturas.dart';
 import 'charla.dart';
+import 'audiolibro.dart';
 import 'estudio.dart';
 import 'correccion.dart';
 import 'intencion.dart';
+import 'voz.dart';
 
 /// Lo que Nieve propone hacer. Nada ocurre hasta que la persona pulsa el botón.
 sealed class Propuesta {
@@ -97,6 +101,14 @@ class Hacer extends Propuesta {
   final Future<String?> Function(Acciones a) accion;
 }
 
+/// «¿Cuánto cuesta la app?». No confunde lo que cuesta una pieza o una jugada.
+bool preguntaPrecio(String texto) {
+  final s = simplificar(texto);
+  if (RegExp(r'\b(?:peon(?: (?!de madera)|$)|torre|alfil|dama(?! de oro)|pieza|jugada|calidad|rook|bishop|piece|move)').hasMatch(s) && !RegExp(r'\b(?:app|aplicacion|plan|planes|cis|usd|dolares)\b').hasMatch(s)) return false;
+  return RegExp(r'\b(?:cuanto (?:cuesta|vale|cobra\w*|sale|hay que pagar)|que precio|precios?|es gratis|es de pago|hay que pagar|how much|price|pricing|is it free)\b').hasMatch(s) &&
+      (RegExp(r'\b(?:app|aplicacion|plan|planes|cis|gratis|pagar|precios?|suscripcion|caballo de plata|dama de oro|esto|usd|dolares|free|price|pricing|subscription|it|this)\b').hasMatch(s) || RegExp(r'^\W*(?:nieve )?(?:cuanto (?:cuesta|vale|cobra\w*)|how much)\W*$').hasMatch(s));
+}
+
 class Mensaje {
   Mensaje.persona(this.texto) : deNieve = false, fuente = null, propuestas = const [], orden = null, tablero = false, cuelga = false, concepto = null;
   Mensaje.nieve(this.texto, {this.fuente, this.propuestas = const [], this.orden, this.tablero = false, this.cuelga = false, this.concepto}) : deNieve = true;
@@ -135,6 +147,11 @@ class Asistente extends ChangeNotifier {
   Asistente(this.repo, this.analizador);
   final Repositorio repo;
   final Analizador analizador;
+
+  /// Tope diario del plan gratis. Nulo: sin tope.
+  Cupo? cupo;
+  Audiolibro? audiolibro;
+  Cuenta? cuenta;
 
   final mensajes = <Mensaje>[];
 
@@ -186,6 +203,11 @@ class Asistente extends ChangeNotifier {
 
   Future<Mensaje?> decir(String texto) {
     final t = texto.trim();
+    if (t.isEmpty || trabajo != null) return Future.value();
+    if (preguntaPrecio(t)) return _contestar(t, _precios);
+    if (audiolibro != null) if (pedidoAudiolibro(t) case final p?) return _contestar(t, () => _escucharLibro(p));
+    if (!(cupo?.puedeCharlar ?? true) && !_deLaPartida(t)) return _contestar(t, _hastaManana);
+    cupo?.anotarCharla().ignore();
     return _contestar(t, () {
       if (_esperaJugadas) {
         _esperaJugadas = false;
@@ -216,6 +238,51 @@ class Asistente extends ChangeNotifier {
       return r.then((m) => Mensaje.nieve('${trf('Entendí «{0}».', [arreglo.terminos.join('», «')])}\n\n${m.texto}', fuente: m.fuente, propuestas: m.propuestas, concepto: m.concepto));
     });
   }
+
+  /// Mover, deshacer, rendirse y colgar nunca se cortan: jugar con Nieve no tiene tope.
+  bool _deLaPartida(String t) {
+    final q = entender(t);
+    return q is Colgar || mesa != null && (q is ProponerJugada || q is JugadaIlegal || q is Deshacer || q is Rendirse || q is PedirTablas);
+  }
+
+  Future<Mensaje> _escucharLibro(({bool parar, bool empezar, Duration? tiempo}) p) async {
+    final a = audiolibro!;
+    if (!(cuenta?.todoAbierto ?? true)) {
+      return Mensaje.nieve(tr('Puedo leerle el libro en voz alta, también con la pantalla apagada. El audiolibro viene con la Dama de oro.'), propuestas: [Hacer(tr('Ver los planes'), (a) => a.verPlanes())]);
+    }
+    if (!a.disponible) return Mensaje.nieve(tr('Por ahora solo puedo leer en voz alta en Android. Estamos preparando la versión para Windows.'));
+    if (p.parar) {
+      if (!a.abierto) return Mensaje.nieve(tr('Ahora mismo no estoy leyendo.'));
+      final aqui = a.actual?.pagina;
+      await a.parar();
+      return Mensaje.nieve(a.suelto || aqui == null ? tr('Listo, dejo de leer.') : trf('Listo, dejo de leer. Nos quedamos en la página {0}.', [aqui]));
+    }
+    if (!p.empezar) return Mensaje.nieve(tr('Dígame cuánto tiempo quiere escuchar, por ejemplo: «activa el audiolibro por 1 hora y 25 minutos». Si no me dice un tiempo, leo hasta que me avise.'));
+    if (Voz.actual.hayHabla == null) await Voz.actual.preparar();
+    if (Voz.actual.hayHabla != true) return Mensaje.nieve(tr('Falta una voz en español en su teléfono. Instálela en los ajustes de Android, en «Salida de texto a voz», y vuelva a pedírmelo.'));
+    final leida = await repo.lecturaActual(_lugar?.edicion);
+    final edicion = _lugar?.edicion ?? leida?.editionId ?? repo.edicionInicial, pagina = _lugar?.pagina ?? leida?.lastPage ?? 1;
+    if (!await a.empezar(edicion, pagina, tiempo: p.tiempo)) return Mensaje.nieve(tr('Desde esa página no queda nada que leer.'));
+    final desde = trf('Empiezo en la página {0}.', [pagina]);
+    return Mensaje.nieve(
+      '$desde ${p.tiempo == null ? tr('Leo hasta que me diga «para el audiolibro».') : trf('Paro sola dentro de {0}.', [tiempoDicho(p.tiempo!)])} ${tr('Puede apagar la pantalla. Los botones de pausa están en los avisos del teléfono.')}',
+    );
+  }
+
+  /// Las mismas cifras que la página de planes, servidor/planes.json. Una prueba las compara.
+  Mensaje _precios() => cuenta?.activa ?? false
+      ? Mensaje.nieve(
+          '${trf('Empezar es gratis: el Peón de madera trae el volumen I y partidas contra mí sin límite, con {0} minutos de charla y {1} análisis al día.', [Cupo.minutosCharla, Cupo.partidasAlDia])}\n\n'
+          '${tr('El Caballo de plata cuesta 5 USD al mes: quita esos topes y añade los volúmenes II, III y IV.')}\n\n'
+          '${tr('La Dama de oro cuesta 10 USD al mes o 90 USD al año, y lo trae todo: el audiolibro, su tomo del mes y los libros para imprimir.')}',
+          propuestas: [Hacer(tr('Ver los planes'), (a) => a.verPlanes())],
+        )
+      : Mensaje.nieve(tr('Esta copia es personal: lo tiene todo abierto y no se paga nada.'));
+
+  Mensaje _hastaManana() => Mensaje.nieve(
+    trf('Por hoy ya hemos hablado {0} minutos, que es lo que trae el Peón de madera. Mañana seguimos. Con el Caballo de plata o la Dama de oro podemos hablar sin límite. Jugar conmigo no tiene tope.', [Cupo.minutosCharla]),
+    propuestas: [Hacer(tr('Ver los planes'), (a) => a.verPlanes())],
+  );
 
   /// Ante una pregunta general, primero el libro: el apartado que se titula así o, si no, el pasaje que lo cubre casi todo.
   Future<Mensaje> _bibliotecaria(String t, Intencion q) async {
@@ -487,6 +554,9 @@ class Asistente extends ChangeNotifier {
         return u == null ? _sinJugada() : _probar(_antes(), u, hecha: true);
       case ExplicarLinea():
         return _linea();
+      // «¿Y ahora qué hago?» sin nada en el tablero pregunta por el siguiente paso, no por una jugada.
+      case MejorJugada() when !hayPosicion && RegExp(r'^(?:nieve )?(?:y )?(?:ahora )?que hago(?: ahora)?\W*$').hasMatch(simplificar(escrito ?? mensajes.last.texto)):
+        return _queEstudiar();
       case QuienEstaMejor() || MejorJugada() || Amenazas() when !hayPosicion:
         _pendiente = q;
         return _enQuePosicion();

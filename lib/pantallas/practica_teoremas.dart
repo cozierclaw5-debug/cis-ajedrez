@@ -31,7 +31,7 @@ class _PantallaTeoremasState extends State<PantallaTeoremas> {
   Teorema? _tema;
   PreguntaTeorema? _p;
   int? _dada;
-  var _hechas = 0, _bien = 0;
+  var _hechas = 0, _bien = 0, _pista = false;
 
   @override
   void initState() {
@@ -51,6 +51,7 @@ class _PantallaTeoremasState extends State<PantallaTeoremas> {
 
   void _siguiente() => setState(() {
     _dada = null;
+    _pista = false;
     _p = _hechas == _rondas ? null : generar(_tema ?? Teorema.values[_azar.nextInt(Teorema.values.length)], _azar);
     if (_p == null) _guardar();
   });
@@ -101,9 +102,14 @@ class _PantallaTeoremasState extends State<PantallaTeoremas> {
                 const SizedBox(height: 12),
                 Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 340), child: Tablero(posicion: p.diagrama))),
                 const SizedBox(height: 14),
-                if (_dada == null)
-                  Wrap(spacing: 10, runSpacing: 10, children: [for (final (i, o) in p.opciones.indexed) OutlinedButton(onPressed: () => _responder(i), child: Text(o))])
-                else ...[
+                if (_dada == null) ...[
+                  Wrap(spacing: 10, runSpacing: 10, children: [for (final (i, o) in p.opciones.indexed) OutlinedButton(onPressed: () => _responder(i), child: Text(o))]),
+                  const SizedBox(height: 8),
+                  if (_pista)
+                    Text(tr(p.teorema.idea), style: t.textTheme.bodyLarge)
+                  else
+                    TextButton(onPressed: () => setState(() => _pista = true), child: Text(tr('Pista'))),
+                ] else ...[
                   Semantics(liveRegion: true, child: Text(_dada == p.buena ? tr('Correcto') : trf('No: la respuesta es {0}', [p.opciones[p.buena]]), style: t.textTheme.titleMedium)),
                   const SizedBox(height: 4),
                   Text(p.explicacion, style: t.textTheme.bodyLarge),

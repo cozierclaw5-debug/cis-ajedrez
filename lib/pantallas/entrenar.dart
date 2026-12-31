@@ -18,6 +18,7 @@ import '../ui/pixel.dart';
 import 'camara.dart';
 import 'calendario.dart';
 import 'ejercicio.dart';
+import 'defensa.dart';
 import 'equipo.dart';
 import 'escaner.dart';
 import 'examen.dart';
@@ -132,8 +133,9 @@ class _PantallaEntrenarState extends State<PantallaEntrenar> {
           ),
           FilaPlan(tr('Nieve en su equipo'), sub: tr('Juegan juntos, una jugada cada uno'), icono: Icons.group_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaEquipo()))),
           FilaPlan(tr('Vueltas de Nieve'), sub: tr('Los mismos 100 mates, cada vez en menos tiempo'), icono: Icons.replay, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaVueltas()))),
+          FilaPlan(tr('Defienda su plan'), oro: true, sub: tr('Escriba su plan y Nieve lo pone a prueba'), icono: Icons.forum_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaDefensa()))),
           // Se abre también sin el plan: dentro hay una muestra gratis.
-          if (!Ambito.cuenta(context).gratis) Fila(tr('Mi tomo del mes'), sub: tr('Un PDF con sus errores y lo que dice el libro'), icono: Icons.auto_stories_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaTomo()))),
+          Fila(tr('Mi tomo del mes'), sub: tr('Un PDF con sus errores y lo que dice el libro'), icono: Icons.auto_stories_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaTomo()))),
           Fila(tr('Entrenador de reloj'), sub: tr('¿Cuándo pensar y cuándo mover?'), icono: Icons.timer_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaReloj()))),
           if (hayEscaner(Ambito.cuenta(context))) const FilasEscaner(),
           FilaPlan(tr('Vista con flechas'), oro: true, sub: tr('La cámara mira su tablero. Solo para estudiar'), icono: Icons.view_in_ar, alPulsar: () => abrirCamara(context)),

@@ -15,7 +15,7 @@ import 'video.dart';
 const lectorPropio = bool.fromEnvironment('CIS_LECTOR_PROPIO');
 
 /// En la versión personal, siempre. En la de venta, solo si lleva el lector propio.
-bool hayEscaner(Cuenta c) => Platform.isAndroid && !c.gratis && (!c.activa || lectorPropio);
+bool hayEscaner(Cuenta c) => Platform.isAndroid && (!c.activa || lectorPropio);
 
 const avisoPrueba =
     'El escáner está en desarrollo. Puede confundir piezas o no encontrar el tablero, sobre todo con poca luz: revise la posición antes de fiarse de ella. Puede cambiar o dejar de estar mientras lo mejoramos. No tiene límite de uso, y todo ocurre en su teléfono.';

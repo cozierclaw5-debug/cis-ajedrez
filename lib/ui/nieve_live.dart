@@ -3,13 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import '../app.dart';
 import '../idioma/idioma.dart';
 import '../nieve/asistente.dart';
+import '../pantallas/llamada.dart' show CapaNieve;
 import 'pixel.dart';
 
 /// Nieve Live: la gata entra andando sobre la pantalla que se esté mirando y contesta sin salir de ella.
 /// Sabe la posición del analizador o de la partida contra ella.
 class NieveLive extends StatefulWidget {
-  const NieveLive({super.key, required this.child});
+  const NieveLive({super.key, required this.child, this.saludo, this.pensando, this.atajos});
   final Widget child;
+
+  /// Lo que dice al entrar, lo que dice mientras piensa y las frases de los botones. Nulo: las del tablero.
+  final String? saludo, pensando;
+  final List<String>? atajos;
 
   static void llamar(BuildContext c) => c.findAncestorStateOfType<_NieveLiveState>()?._abrir(true);
 
@@ -38,6 +43,7 @@ class _NieveLiveState extends State<NieveLive> with SingleTickerProviderStateMix
     try {
       final r = await nieve.decir(texto);
       if (mounted) setState(() => _respuesta = r);
+      if (r?.orden case final o? when mounted) await nieve.aceptar(r!, o, CapaNieve.de(context).acciones);
     } finally {
       if (mounted) {
         setState(() => _pensando = false);
@@ -112,15 +118,18 @@ class _NieveLiveState extends State<NieveLive> with SingleTickerProviderStateMix
               ),
               Semantics(
                 liveRegion: true,
-                child: Text(_pensando ? tr('Mirando la posición…') : _respuesta?.texto ?? tr('Estoy viendo su tablero. Pregúnteme.'), style: t.textTheme.bodyLarge),
+                child: Text(_pensando ? widget.pensando ?? tr('Mirando la posición…') : _respuesta?.texto ?? widget.saludo ?? tr('Estoy viendo su tablero. Pregúnteme.'), style: t.textTheme.bodyLarge),
               ),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  ActionChip(label: Text(tr('¿Qué muevo?')), onPressed: () => _preguntar(tr('¿Qué muevo?'))),
-                  ActionChip(label: Text(tr('¿Cuál es el plan?')), onPressed: () => _preguntar(tr('¿Cuál es el plan?'))),
+                  // Lo que propone, como «Ver los planes».
+                  if (!_pensando)
+                    for (final p in _respuesta?.propuestas.whereType<Hacer>() ?? const <Hacer>[])
+                      FilledButton(onPressed: () => Ambito.nieve(context).aceptar(_respuesta!, p, CapaNieve.de(context).acciones), child: Text(p.boton)),
+                  for (final x in widget.atajos ?? [tr('¿Qué muevo?'), tr('¿Cuál es el plan?')]) ActionChip(label: Text(x), onPressed: () => _preguntar(x)),
                 ],
               ),
               TextField(

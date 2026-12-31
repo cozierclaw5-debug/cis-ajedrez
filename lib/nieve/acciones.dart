@@ -7,6 +7,7 @@ import '../entreno/puertas.dart';
 import '../mando.dart';
 import '../pantallas/a_ciegas.dart';
 import '../pantallas/armazon.dart';
+import '../pantallas/cuenta.dart' show abrirCuenta;
 import '../pantallas/jugar.dart';
 import 'asistente.dart';
 
@@ -28,6 +29,7 @@ abstract class Acciones {
   Future<String?> abrirInforme();
   Future<String?> abrirDerrotas();
   Future<String?> abrirCertificados();
+  Future<String?> verPlanes();
 }
 
 /// Las cumple en la app real.
@@ -98,4 +100,6 @@ class AccionesMando implements Acciones {
   Future<String?> abrirDerrotas() => _abrir(Puertas.derrotas);
   @override
   Future<String?> abrirCertificados() => _abrir(Puertas.certificados);
+  @override
+  Future<String?> verPlanes() => _abrir(abrirCuenta);
 }

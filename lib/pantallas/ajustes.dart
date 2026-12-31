@@ -20,6 +20,7 @@ import '../ui/tablero.dart';
 import 'cuenta.dart';
 import 'legal.dart';
 import 'llamada.dart';
+import 'perfiles.dart';
 import '../idioma/idioma.dart';
 
 class PantallaAjustes extends StatefulWidget {
@@ -172,7 +173,7 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
     hijos: [
       if (Ambito.cuenta(context).activa) ...[
         Titulo(tr('Su cuenta')),
-        Fila(tr('Cuenta y plan'), sub: tr('Registro, planes y recibos'), icono: Icons.person_outline, alPulsar: () => abrirCuenta(context)),
+        Fila(tr('Cuenta y plan'), sub: tr(Ambito.cuenta(context).tienda != null ? 'Planes, clave de compra y volúmenes' : 'Registro, planes y recibos'), icono: Icons.person_outline, alPulsar: () => abrirCuenta(context)),
       ],
       const Titulo('Idioma / Language'),
       Wrap(
@@ -183,6 +184,13 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
             ChoiceChip(label: Text(nombre), selected: (_p.leer('idioma') ?? 'es') == clave, onSelected: (_) => _p.poner('idioma', clave)),
         ],
       ),
+      if (Casa.de(context) case final casa?)
+        Fila(
+          tr('Personas de la casa'),
+          sub: Ambito.cuenta(context).todoAbierto ? tr('Hasta tres, cada una con lo suyo') : '${tr('Hasta tres, cada una con lo suyo')}${tr('. Está en la Dama de oro')}',
+          icono: Icons.people_outline,
+          alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => PantallaPerfiles(casa: casa))),
+        ),
       Titulo(tr('Aspecto')),
       _parte(tr('Colores y dibujo del fondo')),
       _opciones('estilo', Estilo.values, _p.estilo, (v) => v.texto),
@@ -232,14 +240,14 @@ class _PantallaAjustesState extends State<PantallaAjustes> {
       const Titulo('Nieve'),
       Fila(tr('Voz de Nieve'), sub: tr('Voz, velocidad, dictado y «Hola, Nieve»'), icono: Icons.record_voice_over_outlined, alPulsar: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PantallaVoz()))),
       Titulo(tr('Sus datos')),
-      Text(tr(Ambito.cuenta(context).activa ? 'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o Lichess, o descarga la voz de Nieve, y para su cuenta, si la crea.' : 'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o Lichess, o descarga la voz de Nieve.')),
+      Text(tr(Ambito.cuenta(context).tienda != null ? 'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o descarga la voz de Nieve, y para comprobar su clave, si compra un plan.' : Ambito.cuenta(context).activa ? 'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o descarga la voz de Nieve, y para su cuenta, si la crea.' : 'Todo se guarda en este dispositivo. CIS solo usa Internet si usted conecta su usuario de Chess.com o descarga la voz de Nieve.')),
       Fila(tr('Exportar copia de seguridad'), sub: tr('Notas, intentos, lectura, marcadores y análisis. El archivo no va cifrado.'), icono: Icons.upload_file, alPulsar: _ocupado ? null : _exportar),
       Fila(tr('Restaurar una copia'), sub: tr('Sustituye los datos actuales. Se pide confirmación.'), icono: Icons.restore, alPulsar: _ocupado ? null : _restaurar),
       Titulo(tr('Acerca de')),
       Fila(
         tr('Licencias de terceros'),
         icono: Icons.description_outlined,
-        alPulsar: () => showLicensePage(context: context, applicationName: 'CIS', applicationVersion: '0.25.0', applicationLegalese: avisoLegal()),
+        alPulsar: () => showLicensePage(context: context, applicationName: 'CIS', applicationVersion: '0.28.0', applicationLegalese: avisoLegal()),
       ),
       const InformacionLegal(),
     ],

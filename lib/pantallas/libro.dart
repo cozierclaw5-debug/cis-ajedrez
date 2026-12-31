@@ -7,9 +7,11 @@ import '../app.dart';
 import '../datos/base.dart';
 import '../datos/repositorio.dart';
 import '../entreno/libro.dart';
+import '../nieve/audiolibro.dart' show tiempoDicho;
 import '../nieve/estudio.dart';
 import '../nieve/asistente.dart' show Lugar, Mensaje, Preguntar;
 import '../ui/comunes.dart';
+import '../ui/nieve_live.dart';
 import '../ui/pixel.dart';
 import 'cuenta.dart';
 import 'ejercicio.dart';
@@ -24,12 +26,7 @@ Future<void> abrirLector(BuildContext context, {int? pagina, String? edicion}) a
   final leida = pagina == null ? await repo.lecturaActual(edicion) : null;
   final id = edicion ?? leida?.editionId ?? repo.edicionInicial;
   if (!repo.edicionAbierta(id)) {
-    if (!context.mounted) return;
-    if (Ambito.cuenta(context).gratis) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr(noEnLaGratis))));
-    } else {
-      await abrirCuenta(context);
-    }
+    if (context.mounted) await abrirCuenta(context);
     return;
   }
   final e = await repo.edicion(id);
@@ -115,6 +112,42 @@ class _PantallaLibroState extends State<PantallaLibro> {
   );
 }
 
+/// Lo que Nieve está leyendo en voz alta, con sus botones. No se ve si no lee.
+class BarraAudio extends StatelessWidget {
+  const BarraAudio({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = Ambito.audiolibro(context);
+    return ListenableBuilder(
+      listenable: a,
+      builder: (context, _) {
+        if (!a.abierto && a.fallo == null) return const SizedBox.shrink();
+        final t = a.actual;
+        final linea = a.fallo != null
+            ? tr('La voz del teléfono dejó de responder. Pídame otra vez el audiolibro.')
+            : '${t?.tema ?? ''}${a.suelto || t == null ? '' : ' · ${trf('página {0}', [t.pagina])}'}${a.quedan == null ? '' : ' · ${trf('quedan {0}', [tiempoDicho(a.quedan!)])}'}';
+        return Material(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
+                const Icon(Icons.headphones, size: 20),
+                const SizedBox(width: 10),
+                Expanded(child: Text(linea, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                if (a.abierto) ...[
+                  IconButton(tooltip: a.sonando ? tr('Pausar') : tr('Seguir'), onPressed: a.sonando ? a.pausar : a.seguir, icon: Icon(a.sonando ? Icons.pause : Icons.play_arrow)),
+                  IconButton(tooltip: tr('Parar'), onPressed: a.parar, icon: const Icon(Icons.stop)),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class Lector extends StatefulWidget {
   const Lector({super.key, required this.edicion, required this.secciones, required this.inicial});
   final Edicion edicion;
@@ -137,6 +170,17 @@ class _LectorState extends State<Lector> {
   late final _inicio = _repo.ahora();
   late final AppLifecycleListener _ciclo;
   late final _nieve = Ambito.nieve(context);
+  late final _audio = Ambito.audiolibro(context);
+
+  /// La página sigue a la voz cuando esta cambia de página; entre medias se puede hojear.
+  int? _oida;
+  void _seguirAudio() {
+    final a = _audio.actual;
+    if (!_audio.sonando || a == null || a.edicion != widget.edicion.editionId || a.pagina == _oida) return;
+    _oida = a.pagina;
+    if (a.pagina != _pagina) _ir(a.pagina);
+  }
+
   Lugar _lugar() => (ejercicio: null, edicion: widget.edicion.editionId, pagina: _pagina);
 
   // Tiempo de lectura: cada página cuenta como mucho cinco minutos, por si el libro se queda abierto.
@@ -152,8 +196,14 @@ class _LectorState extends State<Lector> {
   void initState() {
     super.initState();
     _nieve.lugares.add(_lugar);
+    _audio.addListener(_seguirAudio);
     _inicio; // El tiempo cuenta desde que se abre.
-    _ciclo = AppLifecycleListener(onHide: _enPagina.stop, onShow: _enPagina.start);
+    _ciclo = AppLifecycleListener(onHide: _enPagina.stop,
+      onShow: () {
+        _enPagina.start();
+        unawaited(_audio.alDia());
+      },
+    );
     unawaited(_repo.guardarPagina(widget.edicion.editionId, _pagina));
   }
 
@@ -175,6 +225,7 @@ class _LectorState extends State<Lector> {
   @override
   void dispose() {
     _nieve.lugares.remove(_lugar);
+    _audio.removeListener(_seguirAudio);
     _ciclo.dispose();
     _sumar();
     // Un vistazo de menos de un minuto no cuenta como práctica.
@@ -242,7 +293,11 @@ class _LectorState extends State<Lector> {
             ),
         ],
       ),
-      body: Row(
+      body: NieveLive(
+        saludo: trf('¿Prefiere escuchar? Escríbame «{0}», o sin tiempo y me avisa cuando quiera parar.', [tr('activa el audiolibro por 1 hora y 25 minutos')]),
+        pensando: tr('Buscando en el libro…'),
+        atajos: [tr('Activa el audiolibro por 30 minutos'), tr('Activa el audiolibro')],
+        child: Column(children: [const BarraAudio(), Expanded(child: Row(
         children: [
           if (ancha) SizedBox(width: 260, child: _indice()),
           Expanded(
@@ -272,6 +327,7 @@ class _LectorState extends State<Lector> {
             ),
           ),
         ],
+      ))]),
       ),
       bottomNavigationBar: SafeArea(
         child: StreamBuilder(

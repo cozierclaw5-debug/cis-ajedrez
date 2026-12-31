@@ -16,6 +16,7 @@ import '../ui/comunes.dart';
 import 'reto.dart';
 import '../ui/pixel.dart';
 import 'analizar.dart';
+import 'cuenta.dart' show QuedanTraidas;
 import 'jugar.dart';
 
 /// Los nombres que pone la app se guardan en español; se traducen al mostrarlos.
@@ -60,6 +61,7 @@ class _PantallaPartidasState extends State<PantallaPartidas> {
   late final _repo = Ambito.de(context);
   late final _prefs = Ambito.prefs(context);
   late final _partidas = _repo.partidas();
+  late final _cupo = Ambito.cupo(context);
   String? _origen, _aviso;
   var _cargando = false;
 
@@ -71,7 +73,8 @@ class _PantallaPartidasState extends State<PantallaPartidas> {
     });
     String aviso;
     try {
-      final n = await chesscom.actualizar(_repo, usuario);
+      final n = await chesscom.actualizar(_repo, usuario, tope: _cupo.topeTraidas);
+      await _cupo.anotarTraidas(n);
       await _prefs.poner('chesscom', usuario.trim());
       // El material de su pieza sale de la rápida o, si no juega rápidas, de la mejor de las otras.
       final v = await chesscom.valoraciones(usuario);
@@ -166,6 +169,7 @@ class _PantallaPartidasState extends State<PantallaPartidas> {
               const SizedBox(height: 6),
               if (usuario.isNotEmpty) Text(tr('Lo público puede tardar entre 12 y 24 horas en aparecer.'), style: t.textTheme.bodySmall),
               if (_aviso case final a?) Semantics(liveRegion: true, child: Padding(padding: const EdgeInsets.only(top: 6), child: Text(a))),
+              const QuedanTraidas(),
               const SizedBox(height: 10),
               if (_cargando)
                 LinearProgressIndicator(semanticsLabel: tr('Trayendo partidas'))
@@ -176,7 +180,7 @@ class _PantallaPartidasState extends State<PantallaPartidas> {
                   children: usuario.isEmpty
                       ? [OutlinedButton(onPressed: _conectar, child: Text(tr('Conectar')))]
                       : [
-                          OutlinedButton.icon(onPressed: () => _actualizar(usuario), icon: const Icon(Icons.refresh), label: Text(tr('Actualizar'))),
+                          OutlinedButton.icon(onPressed: _cupo.topeTraidas == 0 ? null : () => _actualizar(usuario), icon: const Icon(Icons.refresh), label: Text(tr('Actualizar'))),
                           TextButton(onPressed: _desconectar, child: Text(tr('Desconectar'))),
                         ],
                 ),

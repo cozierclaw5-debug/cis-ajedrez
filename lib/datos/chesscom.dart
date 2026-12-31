@@ -7,6 +7,7 @@ import 'package:drift/drift.dart';
 
 import '../ajedrez/partida.dart';
 import 'base.dart';
+import '../cuenta/tienda.dart';
 import 'repositorio.dart';
 import '../idioma/idioma.dart';
 
@@ -35,10 +36,7 @@ const _origen = 'chesscom', _claveCache = 'chesscom.cache';
 
 /// Chess.com pide que se sepa quién llama. La versión de venta da su página, donde está el correo de contacto.
 const _servidor = String.fromEnvironment('CIS_SERVIDOR');
-const _agente = _servidor != '' ? 'CIS-Ajedrez (+$_servidor)' : bool.fromEnvironment('CIS_GRATIS') ? 'CIS-Ajedrez (+$codigoGratis)' : 'CIS-Ajedrez';
-
-/// Donde se reparten la app gratis y su código.
-const codigoGratis = 'https://github.com/cozierclaw5-debug/cis-ajedrez';
+const _agente = _servidor != '' ? 'CIS-Ajedrez (+$_servidor)' : bool.fromEnvironment('CIS_CLIENTES') ? 'CIS-Ajedrez (+$codigoClientes)' : 'CIS-Ajedrez';
 
 /// Una petición detrás de otra, como pide la documentación de la API.
 Future<void> _cola = Future.value();
@@ -104,7 +102,8 @@ Map<String, dynamic> _objeto(String texto) {
 
 /// Trae las partidas nuevas de los últimos [mesesChesscom] meses con partidas. Devuelve cuántas se añadieron.
 /// Lanza [ErrorChesscom] con un mensaje para la persona. Lo ya guardado se conserva siempre.
-Future<int> actualizar(Repositorio repo, String usuario) => _enSerie(() async {
+/// Con [tope] trae como mucho esas, empezando por las más recientes.
+Future<int> actualizar(Repositorio repo, String usuario, {int? tope}) => _enSerie(() async {
   final u = _limpio(usuario);
   final db = repo.db;
   final guardada = await (db.select(db.preferences)..where((t) => t.key.equals(_claveCache))).getSingleOrNull();
@@ -125,21 +124,31 @@ Future<int> actualizar(Repositorio repo, String usuario) => _enSerie(() async {
   ]..sort();
 
   var nuevas = 0;
-  for (final mes in disponibles.reversed.take(mesesChesscom).toList().reversed) {
+  final ultimos = disponibles.reversed.take(mesesChesscom).toList();
+  for (final mes in tope == null ? ultimos.reversed : ultimos) {
+    if (tope != null && nuevas >= tope) break;
     final antes = meses[mes] as String?;
     final (:texto, :etag) = await _pedir('/player/$u/games/$mes', etag: antes);
     if (texto == null) continue;
     final antiguas = await (db.select(db.games)..where((t) => t.source.equals(_origen))).get();
     final ya = {for (final g in antiguas) if (g.detail.contains('"tiempos"')) g.gameId};
     final conocidas = {for (final g in antiguas) g.gameId};
-    final List<PartidaGuardada> l;
+    List<PartidaGuardada> l;
     try {
       l = await _leerAparte(texto, u, ya);
     } on FormatException {
       throw const ErrorChesscom('Chess.com envió una respuesta que CIS no entiende.');
     }
+    var enteras = true;
+    if (tope != null) {
+      final otras = l.where((g) => !conocidas.contains(g.gameId)).toList()..sort((a, b) => b.playedAt.compareTo(a.playedAt));
+      final caben = otras.take(tope - nuevas).map((g) => g.gameId).toSet();
+      enteras = caben.length == otras.length;
+      l = [for (final g in l) if (conocidas.contains(g.gameId) || caben.contains(g.gameId)) g];
+    }
     // La etiqueta se guarda junto con las partidas: si algo falla, el mes se vuelve a pedir.
-    if (etag != null) meses[mes] = etag;
+    // Si no cupieron todas, el mes también se pedirá otra vez.
+    enteras && etag != null ? meses[mes] = etag : meses.remove(mes);
     await db.transaction(() async {
       await db.batch((b) => b.insertAllOnConflictUpdate(db.games, l));
       await db.into(db.preferences).insertOnConflictUpdate(PreferencesCompanion.insert(key: _claveCache, value: jsonEncode({'usuario': u, 'v': 2, 'meses': meses})));

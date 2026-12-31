@@ -23,5 +23,7 @@ class MainActivity : FlutterActivity() {
             }
         }
         flutterEngine.plugins.add(Voz())
+        flutterEngine.plugins.add(PuertaAudiolibro())
+        flutterEngine.plugins.add(Enlaces())
     }
 }

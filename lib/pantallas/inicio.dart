@@ -12,6 +12,7 @@ import '../entreno/puertas.dart';
 import '../ui/comunes.dart';
 import '../ui/pixel.dart';
 import 'armazon.dart';
+import 'cuenta.dart' show AvisoNovedad;
 import 'hoy.dart';
 import '../idioma/idioma.dart';
 
@@ -166,6 +167,7 @@ class PantallaInicio extends StatelessWidget {
           const SizedBox(height: 12),
           const Center(child: Nieve('disponible', tamano: 170)),
           if (MediaQueryData.fromView(View.of(context)).disableAnimations && !prefs.si('animaciones.siempre') && !prefs.si('animaciones.aviso')) const _AvisoAnimaciones(),
+          const AvisoNovedad(),
           puerta(tr('Hola, Nieve'), 'hablar', Seccion.nieve, principal: true),
           puerta(tr('Entrenar'), 'entrenar', Seccion.entrenar),
           puerta(tr('Analizar'), 'analizar', Seccion.analizar),

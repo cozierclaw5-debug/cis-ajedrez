@@ -288,7 +288,7 @@ class MomentosClave extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Titulo(tr(l.length == 3 ? 'Tres momentos clave' : 'Momentos clave')),
-        if (l.isEmpty) Text(tr('No hubo grietas ni vuelcos. Buen trabajo.')),
+        if (l.isEmpty) Text(tr(repaso.valores.length <= 10 ? 'La partida fue muy corta para sacar conclusiones. Juegue unas jugadas más y la repasamos.' : 'No hubo grietas ni vuelcos. Buen trabajo.')),
         for (final j in l)
           DecoratedBox(
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: t.dividerTheme.color!))),
