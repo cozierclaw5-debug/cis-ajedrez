@@ -1,0 +1,23 @@
+name: Prueba real
+on:
+  push:
+    branches: [prueba]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: gh release download v0.28.0 -p '*-instalador.exe'
+      - shell: pwsh
+        run: ./g/windows.ps1
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name prueba; git config user.email prueba@users.noreply.github.com
+          git checkout -q --orphan capturas-windows; git rm -rq --cached .; git add -f cap; git commit -qm capturas; git push -qf origin capturas-windows
