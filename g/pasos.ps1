@@ -1,1 +1,7 @@
-Clic 1640 120; Start-Sleep 3; Foto 'w4-inicio'
+Clic 1640 120; Foto 'w4-inicio'
+Clic 1453 825; Foto 'w5-inicio-limpio'
+Clic 340 340; Start-Sleep 5; Foto 'w6-analizar'
+Clic 340 288; Start-Sleep 2; Foto 'w7-entrenar'
+Clic 337 571; Start-Sleep 2; Foto 'w8-ajustes'
+Clic 1065 235; Start-Sleep 2; Foto 'w9-planes'
+[W.M]::SetCursorPos(960,600)|Out-Null; [W.M]::mouse_event(0x800,0,0,-1200,0); Start-Sleep 2; Foto 'w10-planes-abajo'
