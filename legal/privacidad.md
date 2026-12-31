@@ -6,7 +6,7 @@ Vigente desde el 31 de diciembre de 2026.
 
 ## Quién responde de sus datos
 
-El responsable es César Augusto Conde Chipana, con domicilio en [PENDIENTE: provincia], Perú. Para cualquier asunto de privacidad, escriba a cozierclaw5@gmail.com.
+El responsable es César Augusto Conde Chipana, con domicilio en provincia de Mariscal Nieto, Moquegua, Perú. Para cualquier asunto de privacidad, escriba a cozierclaw5@gmail.com.
 
 ## Qué se queda en su dispositivo
 

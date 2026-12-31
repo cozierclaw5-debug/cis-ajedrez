@@ -1,6 +1,6 @@
 # Libro de reclamaciones
 
-Proveedor: César Augusto Conde Chipana, [PENDIENTE: provincia], Perú.
+Proveedor: César Augusto Conde Chipana, provincia de Mariscal Nieto, Moquegua, Perú.
 
 Escriba a cozierclaw5@gmail.com con el asunto «Libro de reclamaciones». **No use la sección «Issues» de GitHub: es pública.** Copie y complete esta hoja:
 
