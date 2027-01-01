@@ -1,0 +1,17 @@
+name: Subir APK
+on:
+  push:
+    branches: [apk]
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat apk.parte-* > CIS-0.28.0.apk
+          echo "1607975fc255ddeeca7361f3dbf03c209a18bd399c178918180163530c50860e  CIS-0.28.0.apk" | sha256sum -c
+          gh release upload v0.28.0 CIS-0.28.0.apk --clobber
