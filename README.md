@@ -37,4 +37,4 @@ El código es GPL-3.0. Los libros, Nieve y los dibujos no lo son: lea [AVISO.md]
     flutter build apk --release --target-platform android-arm64 --dart-define-from-file=tienda.json
     flutter build windows --release --dart-define-from-file=tienda.json
 
-El archivo de Android que se reparte lleva además el modelo del escáner en prueba, que no está en este código. El código de cada versión está en la etiqueta del mismo número.
+El archivo de Android que se reparte lleva además el modelo del escáner en prueba, que no está en este código. El código exacto de las descargas actuales, con los enlaces de la tienda, está en la rama main.
